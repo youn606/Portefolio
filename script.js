@@ -3,33 +3,27 @@ window.addEventListener('scroll', () => {
   const scrollY = window.scrollY;
   navbar.classList.toggle('scrolled', scrollY > 50);
 });
-const darkToggle = document.getElementById('darkToggle');
 
-if (localStorage.getItem('darkMode') === 'enabled') {
-  document.body.classList.add('dark-mode');
-  darkToggle.textContent = '☀️';
-}
-
-darkToggle.addEventListener('click', () => {
-  document.body.classList.toggle('dark-mode');
-  
-  if (document.body.classList.contains('dark-mode')) {
-    darkToggle.textContent = '☀️';
-    localStorage.setItem('darkMode', 'enabled');
-  } else {
-    darkToggle.textContent = '🌙';
-    localStorage.setItem('darkMode', 'disabled');
-  }
-});
 document.querySelectorAll('a[href^="#"]').forEach(link => {
   link.addEventListener('click', e => {
-    const target = document.querySelector(link.getAttribute('href'));
+    const href = link.getAttribute('href');
+
+    if (!href.startsWith('#')) return;
+
+    const target = document.querySelector(href);
     if (target) {
       e.preventDefault();
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      target.classList.add('highlight-block');
+      setTimeout(() => {
+        target.classList.remove('highlight-block');
+      }, 1000);
     }
   });
 });
+
+
 
 const observer = new IntersectionObserver(
   entries => {
@@ -43,8 +37,9 @@ const observer = new IntersectionObserver(
   { threshold: 0.15 }
 );
 
-document.querySelectorAll('section, .box, .devis, .contact, footer').forEach(el => {
+document.querySelectorAll('section, .box, .devis, .contact, footer').forEach((el, i) => {
   el.classList.add('hidden');
+  el.style.transitionDelay = `${i * 0.15}s`;
   observer.observe(el);
 });
 
@@ -58,6 +53,8 @@ if (hero) {
 }
 
 window.addEventListener('load', () => {
+  if (!hero) return;
+
   const heroText = hero.querySelector('h1');
   const subtitle = hero.querySelector('.subtitle');
 
@@ -87,4 +84,13 @@ document.querySelectorAll('.btn-cta').forEach(btn => {
   btn.addEventListener('mouseleave', () => {
     btn.style.transform = 'scale(1)';
   });
+});
+document.getElementById('btnContact').addEventListener('click', () => {
+  const email = "fernandezyounesdev@gmail.com";
+  const subject = encodeURIComponent("Demande d'estimation");
+  const body = encodeURIComponent("Bonjour,\n\nJe souhaite obtenir une estimation pour la création de mon site web. Voici les détails :\n\n");
+
+  const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${email}&su=${subject}&body=${body}`;
+
+  window.open(gmailUrl, "_blank");
 });
